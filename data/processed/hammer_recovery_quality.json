@@ -1,0 +1,12 @@
+{
+ "premium_inclusive_lots": 41360,
+ "share_recovered_to_round_hammer": 0.8207446808510638,
+ "share_recovered_big_three": 0.9068036971537256,
+ "share_round_among_reported_hammers": 0.8914011314812295,
+ "hammer_source_counts": {
+  "reported": 51437,
+  "inferred": 32375,
+  "inferred_weak": 8963,
+  "assumed": 22
+ }
+}

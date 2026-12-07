@@ -1,0 +1,30 @@
+feature,label,mean_abs_shap,direction
+house,Auction house,0.3843095121604398,
+a_mean_ratio_3y,"Artist: price vs estimate, last 3 years",0.09134969944465567,higher = safer
+a_sell_through_2y,"Artist: sell-through, last 2 years",0.063007932943402,higher = safer
+est_vs_history,Estimate vs artist's own price history,0.04704719983055259,higher = riskier
+h_sell_through_2y,"House: sell-through, last 2 years",0.03855255901299025,higher = safer
+sp500_ret_6m,"S&P 500 return, last 6 months",0.03486036654486116,mixed
+a_years_active,Artist: years at auction,0.03394168956740669,higher = safer
+sale_month,Month of sale,0.03349943476074442,
+a_n_3y,"Artist: lots sold, last 3 years",0.024263845514643216,higher = safer
+log_est_low,Size of the low estimate,0.02354068933954733,higher = riskier
+m_sell_through_6m,"Market: sell-through, last 6 months",0.02318851579085686,higher = safer
+h_mean_ratio_2y,"House: price vs estimate, last 2 years",0.023158778519632606,mixed
+material_code,Material,0.022713679200643,
+artist_age,Age of the artist,0.02178256192165741,higher = safer
+est_spread,Width of the estimate range,0.019523829666463984,higher = safer
+a_price_trend,Artist: price trend,0.019280228883715538,higher = safer
+ccy,Sale currency,0.019025090989261556,
+genre,Medium,0.01790578248198195,
+work_age,Age of the work,0.01488370121731038,higher = safer
+log_area,Size of the work,0.014846537989658171,higher = safer
+g_sell_through_6m,"Medium: sell-through, last 6 months",0.01448322581604215,higher = safer
+a_n_prior,Artist: lots ever offered,0.013966195539559025,higher = safer
+long_rate,Long-term interest rate,0.012150267304556683,higher = safer
+a_n_offered_2y,"Artist: lots offered, last 2 years",0.010657040479141164,higher = safer
+m_mean_ratio_6m,"Market: price vs estimate, last 6 months",0.008447886905970578,higher = safer
+a_std_ratio_3y,Artist: dispersion of price vs estimate,0.007854087419749937,higher = riskier
+has_provenance,Provenance recorded,0.001479463013159109,higher = safer
+untitled,Untitled work,0.0007493001242912563,higher = riskier
+is_3d,Three-dimensional work,0.0003501746300335545,higher = riskier

@@ -1,0 +1,452 @@
+{
+ "sample": {
+  "all lots": 114283,
+  "from Oct 2007": 70866,
+  "with usable low estimate": 69521,
+  "houses that record unsold lots": 66686,
+  "after dropping ratio outliers": 66523,
+  "artists": 827,
+  "houses": 87,
+  "share_sold": 0.6998782376020324,
+  "test_lots": 52819,
+  "test_periods": [
+   "2009H2",
+   "2010H1",
+   "2010H2",
+   "2011H1",
+   "2011H2",
+   "2012H1",
+   "2012H2",
+   "2013H1",
+   "2013H2",
+   "2014H1",
+   "2014H2",
+   "2015H1"
+  ],
+  "test_value_usd_bn": 4.414900465055013,
+  "value_share_top_1pct": 0.40983709791654516,
+  "value_share_top_10pct": 0.7928741406683387
+ },
+ "hammer_recovery": {
+  "premium_inclusive_lots": 41360,
+  "share_recovered_to_round_hammer": 0.8207446808510638,
+  "share_recovered_big_three": 0.9068036971537256,
+  "share_round_among_reported_hammers": 0.8914011314812295,
+  "hammer_source_counts": {
+   "reported": 51437,
+   "inferred": 32375,
+   "inferred_weak": 8963,
+   "assumed": 22
+  }
+ },
+ "fixed_50": {
+  "n_loans": 52819,
+  "credit_share": 0.5,
+  "mean_advance": 0.5,
+  "lgd": 0.009792407125800252,
+  "shortfall_rate": 0.15180143508964575,
+  "worst_5pct_loss": 0.09783077046023803
+ },
+ "headline": {
+  "flat": {
+   "budget": 0.01,
+   "lgd": 0.008762410159003612,
+   "credit_share": 0.49316529393961034,
+   "mean_advance": 0.4920971620060963,
+   "shortfall_rate": 0.1410056566345023,
+   "worst_5pct_loss": 0.09666483325839782,
+   "extra_credit_pp": -0.037277831386828275,
+   "lgd_vs_flat": 0.006827409302731846
+  },
+  "est_only": {
+   "budget": 0.01,
+   "lgd": 0.00964576076725685,
+   "credit_share": 0.5026199802103174,
+   "mean_advance": 0.47068043696397127,
+   "shortfall_rate": 0.10483536502582677,
+   "worst_5pct_loss": 0.08306767823957426,
+   "extra_credit_pp": 0.3540000563527712,
+   "lgd_vs_flat": -0.058105142985988345
+  },
+  "linear": {
+   "budget": 0.01,
+   "lgd": 0.01084834747297638,
+   "credit_share": 0.5061162468758171,
+   "mean_advance": 0.48204339347583264,
+   "shortfall_rate": 0.1039914897238966,
+   "worst_5pct_loss": 0.128918838762978,
+   "extra_credit_pp": -0.005360399246301384,
+   "lgd_vs_flat": 0.0008463805815974723
+  },
+  "gbm": {
+   "budget": 0.01,
+   "lgd": 0.010151527968933923,
+   "credit_share": 0.5087086351889945,
+   "mean_advance": 0.4774251689732862,
+   "shortfall_rate": 0.10210324794091996,
+   "worst_5pct_loss": 0.10918548783241606,
+   "extra_credit_pp": 0.6610295020677781,
+   "lgd_vs_flat": -0.10026903020635436
+  }
+ },
+ "bootstrap": {
+  "gbm_0.0025": {
+   "extra_credit_pp": 0.27042326586559917,
+   "extra_credit_ci": [
+    -0.009204702798737,
+    0.5365027333069506
+   ],
+   "lgd_vs_flat": -0.09415389587802947,
+   "lgd_vs_flat_ci": [
+    -0.17510301512315887,
+    0.0031891362430546996
+   ],
+   "share_positive": 0.973,
+   "auction_days": 1187
+  },
+  "est_only_0.0025": {
+   "extra_credit_pp": 0.19236035011876984,
+   "extra_credit_ci": [
+    0.05976155690166615,
+    0.3313360388992277
+   ],
+   "lgd_vs_flat": -0.06994575687415916,
+   "lgd_vs_flat_ci": [
+    -0.11806186784806173,
+    -0.022810758871693017
+   ],
+   "share_positive": 0.995,
+   "auction_days": 1187
+  },
+  "linear_0.0025": {
+   "extra_credit_pp": 0.028478558556815914,
+   "extra_credit_ci": [
+    -0.1511810750337722,
+    0.2144134373662045
+   ],
+   "lgd_vs_flat": -0.010053147788613659,
+   "lgd_vs_flat_ci": [
+    -0.07468267090367164,
+    0.054141291978462375
+   ],
+   "share_positive": 0.655,
+   "auction_days": 1187
+  },
+  "gbm_0.005": {
+   "extra_credit_pp": 0.44742961903163625,
+   "extra_credit_ci": [
+    0.06320535578229716,
+    0.807099319042875
+   ],
+   "lgd_vs_flat": -0.1013342770614607,
+   "lgd_vs_flat_ci": [
+    -0.1772493826127666,
+    -0.015240145300585277
+   ],
+   "share_positive": 0.988,
+   "auction_days": 1187
+  },
+  "est_only_0.005": {
+   "extra_credit_pp": 0.25385990724141605,
+   "extra_credit_ci": [
+    0.08505139851329321,
+    0.4301625340058965
+   ],
+   "lgd_vs_flat": -0.061439808460905576,
+   "lgd_vs_flat_ci": [
+    -0.1041124202823049,
+    -0.020412371214787364
+   ],
+   "share_positive": 0.997,
+   "auction_days": 1187
+  },
+  "linear_0.005": {
+   "extra_credit_pp": 0.011453636959685154,
+   "extra_credit_ci": [
+    -0.2622734752179202,
+    0.3263568046503358
+   ],
+   "lgd_vs_flat": -0.002622357750435289,
+   "lgd_vs_flat_ci": [
+    -0.07696340205070305,
+    0.06472270296017518
+   ],
+   "share_positive": 0.587,
+   "auction_days": 1187
+  },
+  "gbm_0.01": {
+   "extra_credit_pp": 0.6610295020678003,
+   "extra_credit_ci": [
+    0.14974119403659059,
+    1.1723116637636486
+   ],
+   "lgd_vs_flat": -0.10026903020635347,
+   "lgd_vs_flat_ci": [
+    -0.17126417976892738,
+    -0.023740541841033767
+   ],
+   "share_positive": 0.995,
+   "auction_days": 1187
+  },
+  "est_only_0.01": {
+   "extra_credit_pp": 0.35400005635278786,
+   "extra_credit_ci": [
+    0.08173801765904876,
+    0.6446818226055577
+   ],
+   "lgd_vs_flat": -0.05810514298598923,
+   "lgd_vs_flat_ci": [
+    -0.10208503077333914,
+    -0.013987639117047049
+   ],
+   "share_positive": 0.991,
+   "auction_days": 1187
+  },
+  "linear_0.01": {
+   "extra_credit_pp": -0.005360399246367997,
+   "extra_credit_ci": [
+    -0.500272003169361,
+    0.5600082191233954
+   ],
+   "lgd_vs_flat": 0.0008463805816081305,
+   "lgd_vs_flat_ci": [
+    -0.08475969103054484,
+    0.08033248185883424
+   ],
+   "share_positive": 0.512,
+   "auction_days": 1187
+  },
+  "gbm_0.015": {
+   "extra_credit_pp": 0.9432572470141065,
+   "extra_credit_ci": [
+    0.2890993364957978,
+    1.5914293642868027
+   ],
+   "lgd_vs_flat": -0.11059025381220944,
+   "lgd_vs_flat_ci": [
+    -0.17972401414247602,
+    -0.03482500286587331
+   ],
+   "share_positive": 0.999,
+   "auction_days": 1187
+  },
+  "est_only_0.015": {
+   "extra_credit_pp": 0.40550060989303915,
+   "extra_credit_ci": [
+    0.04723701470709636,
+    0.7856162156414392
+   ],
+   "lgd_vs_flat": -0.0509017291250804,
+   "lgd_vs_flat_ci": [
+    -0.09910780282491632,
+    -0.006279265308681528
+   ],
+   "share_positive": 0.984,
+   "auction_days": 1187
+  },
+  "linear_0.015": {
+   "extra_credit_pp": -0.04255517349717186,
+   "extra_credit_ci": [
+    -0.628470756813276,
+    0.6116126174275797
+   ],
+   "lgd_vs_flat": 0.005175073320780266,
+   "lgd_vs_flat_ci": [
+    -0.07211390290241693,
+    0.08049085915053499
+   ],
+   "share_positive": 0.477,
+   "auction_days": 1187
+  },
+  "gbm_0.02": {
+   "extra_credit_pp": 1.180524240817471,
+   "extra_credit_ci": [
+    0.457760534180133,
+    1.9174646916836948
+   ],
+   "lgd_vs_flat": -0.1159719003192472,
+   "lgd_vs_flat_ci": [
+    -0.1816649468922905,
+    -0.04641043095311808
+   ],
+   "share_positive": 0.998,
+   "auction_days": 1187
+  },
+  "est_only_0.02": {
+   "extra_credit_pp": 0.5647666418625352,
+   "extra_credit_ci": [
+    0.1318730781666666,
+    1.0338398066986128
+   ],
+   "lgd_vs_flat": -0.059957585400807756,
+   "lgd_vs_flat_ci": [
+    -0.10853197756060087,
+    -0.014039067026391275
+   ],
+   "share_positive": 0.993,
+   "auction_days": 1187
+  },
+  "linear_0.02": {
+   "extra_credit_pp": -0.06650652459595507,
+   "extra_credit_ci": [
+    -0.6973469992263861,
+    0.594046237725348
+   ],
+   "lgd_vs_flat": 0.006926985620649528,
+   "lgd_vs_flat_ci": [
+    -0.05988036150088168,
+    0.07299077243228393
+   ],
+   "share_positive": 0.461,
+   "auction_days": 1187
+  },
+  "gbm_0.03": {
+   "extra_credit_pp": 1.8612839504854262,
+   "extra_credit_ci": [
+    0.8950422604463304,
+    2.852083232991671
+   ],
+   "lgd_vs_flat": -0.13882084797721672,
+   "lgd_vs_flat_ci": [
+    -0.20635232963126657,
+    -0.06891029035595032
+   ],
+   "share_positive": 1.0,
+   "auction_days": 1187
+  },
+  "est_only_0.03": {
+   "extra_credit_pp": 0.6900146481544911,
+   "extra_credit_ci": [
+    0.14795977820458578,
+    1.2699467445337544
+   ],
+   "lgd_vs_flat": -0.055996579189171336,
+   "lgd_vs_flat_ci": [
+    -0.10217516971145076,
+    -0.012176307442552648
+   ],
+   "share_positive": 0.991,
+   "auction_days": 1187
+  },
+  "linear_0.03": {
+   "extra_credit_pp": 0.5142196905469132,
+   "extra_credit_ci": [
+    -0.24502867651038152,
+    1.2890669363631013
+   ],
+   "lgd_vs_flat": -0.04043148529606588,
+   "lgd_vs_flat_ci": [
+    -0.09784244452974898,
+    0.019736888459890575
+   ],
+   "share_positive": 0.914,
+   "auction_days": 1187
+  },
+  "gbm_0.04": {
+   "extra_credit_pp": 2.3812695611537538,
+   "extra_credit_ci": [
+    1.4304381681783571,
+    3.344667864147661
+   ],
+   "lgd_vs_flat": -0.14142210527860244,
+   "lgd_vs_flat_ci": [
+    -0.19494291524951193,
+    -0.08788635299604544
+   ],
+   "share_positive": 1.0,
+   "auction_days": 1187
+  },
+  "est_only_0.04": {
+   "extra_credit_pp": 1.176112661014117,
+   "extra_credit_ci": [
+    0.5086315800431823,
+    1.8640053054511079
+   ],
+   "lgd_vs_flat": -0.07751925700998197,
+   "lgd_vs_flat_ci": [
+    -0.11994680766546983,
+    -0.03414287193287589
+   ],
+   "share_positive": 1.0,
+   "auction_days": 1187
+  },
+  "linear_0.04": {
+   "extra_credit_pp": 1.14278668552098,
+   "extra_credit_ci": [
+    0.3225274692359145,
+    1.9354944288588212
+   ],
+   "lgd_vs_flat": -0.06935642032206413,
+   "lgd_vs_flat_ci": [
+    -0.11791358086305831,
+    -0.020053428434020595
+   ],
+   "share_positive": 0.996,
+   "auction_days": 1187
+  },
+  "gbm_0.01_equal_weight": {
+   "extra_credit_pp": 0.4659062987023621,
+   "extra_credit_ci": [
+    0.35185311607078523,
+    0.5771191066815341
+   ],
+   "lgd_vs_flat": -0.0889858724125222,
+   "lgd_vs_flat_ci": [
+    -0.10907699225109876,
+    -0.06820786975401655
+   ],
+   "share_positive": 1.0,
+   "auction_days": 1187
+  }
+ },
+ "deciles": {
+  "unsold_safest": 0.16773949261643317,
+  "unsold_riskiest": 0.5181749337372208,
+  "lgd50_safest": 0.009754629866096824,
+  "lgd50_riskiest": 0.028302447995076953,
+  "advance_safest": 0.5505774327906097,
+  "advance_riskiest": 0.43274895872775465
+ },
+ "advance_distribution": {
+  "0.05": 0.43,
+  "0.25": 0.45,
+  "0.5": 0.47,
+  "0.75": 0.5,
+  "0.95": 0.55
+ },
+ "threshold_gbm_headline": {
+  "min": 0.09289749252756997,
+  "50%": 0.10347299113183099,
+  "max": 0.13318680307902342
+ },
+ "tuned_gbm": {
+  "num_leaves": {
+   "min": 7.0,
+   "50%": 7.0,
+   "max": 31.0
+  },
+  "n_estimators": {
+   "min": 41.0,
+   "50%": 148.0,
+   "max": 371.0
+  }
+ },
+ "diagnostics": {
+  "auc_unsold_gbm": 0.668118902917427,
+  "auc_unsold_estimate_only": 0.5798689186362487,
+  "r2_price_gbm": 0.7448577349070173,
+  "r2_price_hedonic": 0.6705831094301349,
+  "r2_price_mid_estimate": 0.9357763007437356,
+  "r2_price_low_estimate": 0.9246194155339542,
+  "bias_coef": 0.07551304473298852,
+  "bias_t": 23.303349377048786,
+  "bias_r2": 0.019861620730370677,
+  "unsold_by_quintile_of_ml_minus_estimate": [
+   0.3694,
+   0.3345,
+   0.2934,
+   0.2762,
+   0.2353
+  ]
+ }
+}

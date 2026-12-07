@@ -1,0 +1,11 @@
+,value
+auc_unsold_gbm,0.668118902917427
+auc_unsold_estimate_only,0.5798689186362487
+r2_price_gbm,0.7448577349070173
+r2_price_hedonic,0.6705831094301349
+r2_price_mid_estimate,0.9357763007437356
+r2_price_low_estimate,0.9246194155339542
+bias_coef,0.07551304473298852
+bias_t,23.303349377048786
+bias_r2,0.019861620730370677
+unsold_by_quintile_of_ml_minus_estimate,"[0.3694, 0.3345, 0.2934, 0.2762, 0.2353]"
