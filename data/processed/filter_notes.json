@@ -1,0 +1,9 @@
+{
+ "houses_before_filter": 296,
+ "houses_dropped_fewer_than_50_lots": 208,
+ "houses_dropped_no_unsold_lots_recorded": 1,
+ "outliers_below_0.2x_estimate": 159,
+ "outliers_above_30x_estimate": 4,
+ "value_share_of_low_outliers": 0.0006152101135714021,
+ "max_added_lgd_pp_at_50_if_low_outliers_were_real": 0.050322341491402425
+}

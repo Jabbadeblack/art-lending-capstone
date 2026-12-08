@@ -96,3 +96,59 @@ def test_bootstrap_point_estimate_matches_direct_calculation():
     b = bootstrap_gain(d, "gbm", 0.01, n_boot=20)
     g = gain_over_flat(d["gbm_0.01"].to_numpy(), d.est_low_usd_real.to_numpy(), d.o_sold.to_numpy(), d.ratio.to_numpy())
     assert abs(b["extra_credit_pp"] - g["extra_credit_pp"]) < 1e-9 and abs(b["lgd_vs_flat"] - g["lgd_vs_flat"]) < 1e-9
+
+
+def test_empirical_unsold_value_agrees_with_the_uniform_it_samples():
+    from artlend.lending import EmpiricalUnsoldValue
+    u, e = UnsoldValue(0.44, 0.70), EmpiricalUnsoldValue(np.linspace(0.44, 0.70, 20001))
+    a = np.array([0.35, 0.45, 0.50, 0.60, 0.75])
+    assert np.abs(expected_loss(a[None, :], [[False]], [[np.nan]], 0.10, e)
+                  - expected_loss(a[None, :], [[False]], [[np.nan]], 0.10, u)).max() < 1e-4
+    assert np.abs(shortfall_prob(a[None, :], [[False]], [[np.nan]], 0.10, e)
+                  - shortfall_prob(a[None, :], [[False]], [[np.nan]], 0.10, u)).max() < 1e-3
+
+
+def test_two_tier_rule_respects_budget_and_uses_the_safer_tier():
+    from artlend.lending import two_tier_rates_for_budget
+    rng = np.random.default_rng(6)
+    n = 6000; big = rng.random(n) < 0.2; est = np.where(big, 1e6, 1e4)
+    sold = rng.random(n) > np.where(big, 0.10, 0.40)             # expensive works fail less often
+    ratio = np.exp(rng.normal(0.1, 0.3, n))
+    a_small, a_big = two_tier_rates_for_budget(0.01, big, est, sold, ratio)
+    flat = flat_rate_for_budget(0.01, est, sold, ratio)
+    m = book_metrics(np.where(big, a_big, a_small), est, sold, ratio)
+    assert a_big > a_small and m["lgd"] <= 0.01 and m["credit_share"] >= flat
+
+
+def test_reoffered_unsold_work_is_found_once_with_its_next_outcome():
+    import pandas as pd
+    from artlend.reoffer import reoffered_unsold
+    row = dict(artist="A", title="Red Field", work_year=1990.0, height=40.0, width=30.0, genre="Painting",
+               material_code="7", house="H", est_low_usd_real=100.0, hammer_usd_real=np.nan, sold=False)
+    t = pd.DataFrame([
+        {**row, "lot_id": 1, "date": pd.Timestamp("2010-05-01")},                                      # fails
+        {**row, "lot_id": 2, "date": pd.Timestamp("2011-05-01"), "est_low_usd_real": 70.0,
+         "sold": True, "hammer_usd_real": 65.0},                                                         # returns, sells
+        {**row, "lot_id": 3, "date": pd.Timestamp("2010-05-01"), "title": "Untitled"},                   # no usable title
+        {**row, "lot_id": 4, "date": pd.Timestamp("2010-05-01"), "genre": "Print", "title": "Blue"},     # editioned medium
+        {**row, "lot_id": 5, "date": pd.Timestamp("2012-05-01"), "title": "Blue", "genre": "Print"},
+    ])
+    r, n_unsold = reoffered_unsold(t)
+    assert len(r) == 1 and r.lot_id.iloc[0] == 1 and n_unsold == 1
+    assert abs(r.est_ratio.iloc[0] - 0.70) < 1e-12 and abs(r.resale_ratio.iloc[0] - 0.65) < 1e-12
+
+
+def test_paired_gain_is_the_difference_of_the_two_gains():
+    import pandas as pd
+    from artlend.lending import gain_over_flat
+    from artlend.report import paired_gain
+    rng = np.random.default_rng(7)
+    n = 3000
+    d = pd.DataFrame({"est_low_usd_real": np.exp(rng.normal(9, 1.5, n)), "o_sold": rng.random(n) < 0.7,
+                      "ratio": np.exp(rng.normal(0.1, 0.4, n)), "gbm_0.01": rng.uniform(0.4, 0.6, n),
+                      "est_only_0.01": rng.uniform(0.45, 0.55, n),
+                      "date": pd.Timestamp("2012-01-01") + pd.to_timedelta(rng.integers(0, 60, n), unit="D")})
+    g = lambda c: gain_over_flat(d[c].to_numpy(), d.est_low_usd_real.to_numpy(), d.o_sold.to_numpy(),
+                                 d.ratio.to_numpy())["extra_credit_pp"]
+    p = paired_gain(d, "gbm", "est_only", 0.01, n_boot=50)
+    assert abs(p["difference_pp"] - (g("gbm_0.01") - g("est_only_0.01"))) < 1e-9 and p["ci_low"] <= p["ci_high"]

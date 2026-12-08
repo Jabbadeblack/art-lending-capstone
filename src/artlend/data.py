@@ -259,3 +259,53 @@ def modelling_sample(d, min_house_lots=50, max_house_sold_share=0.97):
     s = s[~bad]
     log["after dropping ratio outliers"] = len(s)
     return s.reset_index(drop=True), log
+
+
+def filter_notes(d, min_house_lots=50, max_house_sold_share=0.97, advance=0.50, selling_cost=0.10):
+    """What the two outcome-based filters in modelling_sample remove, so the
+    reader can judge them: the house filter, and sold lots whose hammer price
+    is outside 0.2 to 30 times the low estimate. The low side matters to a
+    lender (a sale at a tenth of the estimate is a large loss if it is real),
+    so the note also gives the most the dropped low-side lots could add to
+    the LGD of a 50% advance if every one of them were a genuine sale."""
+    s = d[d.date >= UNSOLD_RECORDED_FROM]
+    s = s[s.est_low.gt(0) & s.est_ccy_ok & s.usd_per_ccy.notna()]
+    hs = s.groupby("house").sold.agg(["size", "mean"])
+    big = hs["size"] >= min_house_lots
+    s = s[s.house.isin(hs.index[big & (hs["mean"] <= max_house_sold_share)])]
+    low = s[s.sold & (s.hammer_to_low < 0.2)]
+    high = s[s.sold & (s.hammer_to_low > 30)]
+    extra_loss = (low.est_low_usd_real * (advance - (1 - selling_cost) * low.hammer_to_low).clip(lower=0)).sum()
+    return {"houses_before_filter": int(len(hs)), "houses_dropped_fewer_than_50_lots": int((~big).sum()),
+            "houses_dropped_no_unsold_lots_recorded": int((big & (hs["mean"] > max_house_sold_share)).sum()),
+            "outliers_below_0.2x_estimate": int(len(low)), "outliers_above_30x_estimate": int(len(high)),
+            "value_share_of_low_outliers": float(low.est_low_usd_real.sum() / s.est_low_usd_real.sum()),
+            "max_added_lgd_pp_at_50_if_low_outliers_were_real": float(100 * extra_loss / (advance * s.est_low_usd_real.sum()))}
+
+
+# Published buyer's premium schedules for New York sales, the one period for
+# which the dates of every change were checked against the houses' own
+# announcements: Christie's raised its thresholds on 11 March 2013 and again
+# on 30 September 2013, Sotheby's on 15 March 2013. (start date, schedule)
+PUBLISHED_NY = {
+    "Christie": [("2012-07-01", "25/50k-20/1M-12"), ("2013-03-11", "25/75k-20/1.5M-12"),
+                 ("2013-09-30", "25/100k-20/2M-12")],
+    "Sotheby": [("2012-07-01", "25/50k-20/1M-12"), ("2013-03-15", "25/100k-20/2M-12")],
+}
+
+
+def published_schedule_check(d, start="2012-07-01", end="2014-12-31"):
+    """An outside check of recover_hammer: does the schedule inferred from
+    round numbers equal the schedule the house had published for that day?
+    The code is never told a date; it has to find the three changes of 2013."""
+    x = d[d.sold & d.price_type.eq("Premium") & d.ccy.eq("USD") & d.date.between(start, end)].copy()
+    x["h"] = x.house.str.extract("(Christie|Sotheby)")[0]
+    x = x.dropna(subset=["h"])
+    published = pd.Series(pd.NA, index=x.index, dtype="object")
+    for house, steps in PUBLISHED_NY.items():
+        for since, name in steps:
+            published[(x.h == house) & (x.date >= pd.Timestamp(since))] = name
+    agree = x.premium_schedule.eq(published)
+    return {"period": f"{start} to {end}", "lots": int(len(x)), "share_with_published_schedule": float(agree.mean()),
+            "by_house": {h: {"lots": int(m.sum()), "share": float(agree[m].mean())}
+                         for h in PUBLISHED_NY for m in [x.h == h]}}

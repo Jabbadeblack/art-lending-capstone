@@ -46,7 +46,21 @@ ROBUSTNESS = {
     "crash_2008": dict(first_test="2008H2", last_test="2009H1", n_cal=1),
     **{"no_" + g.replace(" ", "_"): dict(features=[f for f in FEATURES if f not in cols])
        for g, cols in GROUPS.items()},
+    # a loan is made long before any sale: drop what is only known at the sale (venue, market on the day)
+    "no_sale_date_information": dict(features=[f for f in FEATURES
+                                               if f not in GROUPS["market state"] + GROUPS["auction house"]]),
 }
+# unsold-value scenarios measured on works that returned to auction (built from the data, see reoffer.py)
+RESALE_RUNS = {"unsold_resale_all": "resale, all returned works", "unsold_resale_sold": "resale, works that sold"}
+
+
+def robustness_runs(table):
+    """name -> arguments of run_walk_forward that differ from the base case."""
+    from .reoffer import scenarios
+    sc = scenarios(table)
+    return {**ROBUSTNESS, **{name: dict(unsold=sc[key]) for name, key in RESALE_RUNS.items()}}
+
+
 ROBUST_LABELS = {
     "base": "Base case: unsold work worth 44-70% of low estimate, 10% selling cost",
     "unsold_optimistic": "Unsold work worth 75% of low estimate",
@@ -57,6 +71,9 @@ ROBUST_LABELS = {
     "crash_2008": "Crash test: 2008H2-2009H1, calibrated on the half-year before",
     "clean_hammer": "Base case, excluding sold lots whose hammer price was recovered with a weak fit",
     **{"no_" + g.replace(" ", "_"): "Model without the " + g + " features" for g in GROUPS},
+    "no_sale_date_information": "Model without anything known only at the sale (auction house, market state)",
+    "unsold_resale_all": "Unsold work worth what returned works fetched (failed again: base assumption on the new estimate)",
+    "unsold_resale_sold": "Unsold work worth what returned works fetched (only those that sold)",
 }
 
 
@@ -71,13 +88,14 @@ def load_table():
 
 # ------------------------------------------------------------------ 1 clean
 def stage_clean(raw_path=RAW_DEFAULT):
-    from .data import clean_transactions
+    from .data import clean_transactions, filter_notes
     from .features import build_model_table
     _dirs()
     lots, macro = clean_transactions(raw_path, MACRO)
     table, filters = build_model_table(lots, macro)
     table.to_parquet(PROCESSED / "model_table.parquet", index=False)
     json.dump(filters, open(PROCESSED / "sample_filters.json", "w"), indent=1)
+    json.dump(filter_notes(lots), open(PROCESSED / "filter_notes.json", "w"), indent=1)
 
     # what the raw file records, year by year (figure 1)
     y = lots.assign(year=lots.date.dt.year)
@@ -87,7 +105,7 @@ def stage_clean(raw_path=RAW_DEFAULT):
     rec.to_csv(PROCESSED / "recording_by_year.csv")
 
     # quality of the hammer-price recovery
-    from .data import is_round
+    from .data import is_round, published_schedule_check
     s = lots[lots.sold & lots.hammer.gt(0)]
     big3 = s.house.str.contains("Christie|Sotheby|Phillips", regex=True)
     prem, rep = s.price_type.eq("Premium"), s.hammer_source.eq("reported")
@@ -95,7 +113,8 @@ def stage_clean(raw_path=RAW_DEFAULT):
          "share_recovered_to_round_hammer": float(is_round(s.hammer[prem].to_numpy()).mean()),
          "share_recovered_big_three": float(is_round(s.hammer[prem & big3].to_numpy()).mean()),
          "share_round_among_reported_hammers": float(is_round(s.hammer[rep].to_numpy()).mean()),
-         "hammer_source_counts": s.hammer_source.value_counts().to_dict()}
+         "hammer_source_counts": s.hammer_source.value_counts().to_dict(),
+         "published_schedule_check": published_schedule_check(lots)}
     json.dump(q, open(PROCESSED / "hammer_recovery_quality.json", "w"), indent=1)
     return table, filters
 
@@ -115,10 +134,11 @@ def stage_robustness(names=None, verbose=True):
     alternative assumption, for the flat rule and the main model."""
     _dirs()
     table = load_table()
-    for name in (names or ROBUSTNESS):
+    runs = robustness_runs(table)
+    for name in (names or runs):
         t0 = time.time()
         adv, settings = run_walk_forward(table, budgets=ROBUST_BUDGETS, policies=["flat", "gbm"],
-                                         verbose=False, **ROBUSTNESS[name])
+                                         verbose=False, **runs[name])
         adv = adv[[c for c in adv.columns if not c.startswith("gbm_p")]]
         adv.to_parquet(RESULTS / f"advances_{name}.parquet", index=False)
         settings.to_csv(RESULTS / f"settings_{name}.csv", index=False)
@@ -203,6 +223,8 @@ def stage_report(n_boot=1000, verbose=True):
     b = HEADLINE_BUDGET
     res = {"sample": json.load(open(PROCESSED / "sample_filters.json")),
            "hammer_recovery": json.load(open(PROCESSED / "hammer_recovery_quality.json"))}
+    if (PROCESSED / "filter_notes.json").exists():
+        res["filter_notes"] = json.load(open(PROCESSED / "filter_notes.json"))
     res["sample"].update({"artists": int(table.artist.nunique()), "houses": int(table.house.nunique()),
                           "share_sold": float(table.sold.mean()), "test_lots": int(len(d)),
                           "test_periods": sorted(d.period.unique().tolist()),
@@ -228,7 +250,7 @@ def stage_report(n_boot=1000, verbose=True):
     # confidence intervals (dollar-weighted, and with every loan the same size)
     ci = {}
     for bb in BUDGETS:
-        for pol in ("gbm", "est_only", "linear"):
+        for pol in ("gbm", "est_only", "linear", "two_tier"):
             ci[f"{pol}_{bb:g}"] = R.bootstrap_gain(d, pol, bb, n_boot)
     eq = d.assign(est_low_usd_real=1.0)
     ci["gbm_0.01_equal_weight"] = R.bootstrap_gain(eq, "gbm", b, n_boot)
@@ -238,8 +260,23 @@ def stage_report(n_boot=1000, verbose=True):
                    "lgd_ci_low": x["lgd_vs_flat_ci"][0], "lgd_ci_high": x["lgd_vs_flat_ci"][1],
                    "share_bootstrap_positive": x["share_positive"]} for k, x in ci.items()]).to_csv(T / "bootstrap_gain.csv", index=False)
 
+    # is the full model better than each simpler benchmark? paired intervals on the same resampled days
+    paired = pd.DataFrame([{"budget": bb, "model": "gbm", "benchmark": other, **R.paired_gain(d, "gbm", other, bb, n_boot)}
+                           for bb in BUDGETS for other in ("est_only", "linear", "two_tier")])
+    paired.to_csv(T / "paired_comparison.csv", index=False)
+    res["paired"] = {f"gbm_vs_{r.benchmark}_{r.budget:g}": {"difference_pp": r.difference_pp, "ci": [r.ci_low, r.ci_high],
+                                                           "share_positive": r.share_positive} for r in paired.itertuples()}
+    res["loss_sources"] = R.loss_sources(d, b)
+    res["concentration"] = R.concentration(d, b)
+
     # per period, risk deciles, subgroups, stale appraisal
     per = R.by_period(d, b); per.to_csv(T / "by_period.csv", index=False)
+    res["by_period"] = {"half_years": int(len(per)),
+                        "gbm_ahead_of_flat": int((per.gbm_extra_credit_pp > 0).sum()),
+                        "est_only_ahead_of_flat": int((per.est_only_extra_credit_pp > 0).sum()),
+                        "gbm_ahead_of_est_only": int((per.gbm_extra_credit_pp > per.est_only_extra_credit_pp).sum()),
+                        "gbm_lgd_range": [float(per.gbm_lgd.min()), float(per.gbm_lgd.max())],
+                        "fixed_50_lgd_range": [float(per.fixed_50_lgd.min()), float(per.fixed_50_lgd.max())]}
     dec = R.risk_deciles(d, b); dec.to_csv(T / "risk_deciles.csv", index=False)
     res["deciles"] = {"unsold_safest": float(dec.unsold_share.iloc[0]), "unsold_riskiest": float(dec.unsold_share.iloc[-1]),
                       "lgd50_safest": float(dec.lgd_at_50_equal_weight.iloc[0]), "lgd50_riskiest": float(dec.lgd_at_50_equal_weight.iloc[-1]),
@@ -253,23 +290,32 @@ def stage_report(n_boot=1000, verbose=True):
     res["threshold_gbm_headline"] = st[(st.policy == "gbm") & np.isclose(st.budget, b)].threshold.describe()[["min", "50%", "max"]].to_dict()
     res["tuned_gbm"] = st[st.policy == "gbm"].drop_duplicates("period")[["num_leaves", "n_estimators"]].describe().loc[["min", "50%", "max"]].to_dict()
 
+    # what unsold works fetched when they returned to auction: the data's own evidence on the key assumption
+    from . import reoffer
+    back, _ = reoffer.reoffered_unsold(table)
+    back.to_csv(T / "reoffered_unsold.csv", index=False)
+    res["reoffer"] = reoffer.summary(table)
+    resale = reoffer.scenarios(table)
+
     # what if the lender's assumption about unsold works is wrong (base-case policy, other truth)
     est, sold, ratio = R._arr(d)
     mis = []
-    for name, u in SCENARIOS.items():
+    for name, u in {**SCENARIOS, **resale}.items():
         row = {"truth": name, "fixed_50": book_metrics(0.5, est, sold, ratio, 0.10, u)["lgd"]}
         for pol in ("flat", "gbm"):
             row[pol] = book_metrics(d[f"{pol}_{b:g}"].to_numpy(), est, sold, ratio, 0.10, u)["lgd"]
         mis.append(row)
     pd.DataFrame(mis).to_csv(T / "misspecified_unsold_value.csv", index=False)
+    res["reoffer"]["fixed_50_lgd"] = {row["truth"]: row["fixed_50"] for row in mis if row["truth"].startswith("resale")}
 
     # robustness: everything re-run under each alternative
     rob = []
-    for name in ["base", "clean_hammer", *ROBUSTNESS]:
+    runs = robustness_runs(table)
+    for name in ["base", "clean_hammer", *runs]:
         f = RESULTS / f"advances_{'base' if name == 'clean_hammer' else name}.parquet"
         if not f.exists():
             continue
-        kw = ROBUSTNESS.get(name, {})
+        kw = runs.get(name, {})
         u, c = kw.get("unsold", BASE), kw.get("selling_cost", 0.10)
         dd = R.outcomes(pd.read_parquet(f), table, ["weak_hammer"])
         if name == "clean_hammer":
@@ -305,10 +351,11 @@ def stage_report(n_boot=1000, verbose=True):
     # figures
     imp = pd.read_csv(RESULTS / "attributions.csv").fillna("")
     R.fig_recording(pd.read_csv(PROCESSED / "recording_by_year.csv"), F / "fig1_what_the_file_records.png")
-    R.fig_frontier(d, main, ci, F / "fig2_lending_frontier.png")
-    R.fig_deciles(dec, F / "fig3_risk_deciles.png")
-    R.fig_periods(per, b, F / "fig5_lgd_by_half_year.png")
-    R.fig_importance(imp, F / "fig4_risk_drivers.png")
+    R.fig_frontier(d, main, ci, F / "fig3_lending_frontier.png")
+    R.fig_deciles(dec, F / "fig4_risk_deciles.png")
+    R.fig_periods(per, b, F / "fig6_lgd_by_half_year.png")
+    R.fig_importance(imp, F / "fig5_risk_drivers.png")
+    R.fig_reoffer(back, F / "fig2_reoffered_unsold.png")
     json.dump(res, open(REPORTS / "results.json", "w"), indent=1, default=float)
     if verbose:
         print(main[main.budget == b].round(4).to_string(index=False))

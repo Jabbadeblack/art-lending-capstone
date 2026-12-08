@@ -9,8 +9,10 @@ Notation for one work
 The lender recovers (1 - c) * ratio if the work sells. If it fails to sell,
 the lender is left with a "burned" work whose value is not observed. We
 assume that value is uniformly distributed between `lo` and `hi` times E
-(see UnsoldValue) and work with the expected loss, so results do not depend
-on random draws.
+(see UnsoldValue), less the same selling cost, and work with the expected
+loss, so results do not depend on random draws. EmpiricalUnsoldValue
+replaces the assumed range with values observed when unsold works returned
+to auction.
 """
 from __future__ import annotations
 
@@ -21,7 +23,9 @@ import numpy as np
 
 @dataclass(frozen=True)
 class UnsoldValue:
-    """Value of a work that failed to sell, as a share of its low estimate.
+    """Value of a work that failed to sell, as a share of its low estimate,
+    before selling costs (the lender still has to sell it, so the selling
+    cost is deducted from this value as well).
 
     Base case U[0.44, 0.70]: the upper end is the average reserve price, 70%
     of the low estimate (Ashenfelter and Graddy, 2011), i.e. the work would
@@ -33,6 +37,48 @@ class UnsoldValue:
 
     def scaled(self, selling_cost):
         return (1 - selling_cost) * self.lo, (1 - selling_cost) * self.hi
+
+    def loss(self, a, selling_cost):
+        """E[(a - net value)+] for a loan of a x low estimate."""
+        lo, hi = self.scaled(selling_cost)
+        if hi > lo:
+            x = np.clip(a, lo, hi)
+            return (x - lo) ** 2 / (2 * (hi - lo)) + np.maximum(a - hi, 0.0)
+        return np.maximum(a - lo, 0.0)
+
+    def prob(self, a, selling_cost):
+        """P(net value < a)."""
+        lo, hi = self.scaled(selling_cost)
+        return np.clip((a - lo) / (hi - lo), 0, 1) if hi > lo else (a > lo + 1e-12).astype(float)
+
+    def shocked(self, fall):
+        """The same distribution after prices fall by `fall`."""
+        return UnsoldValue(self.lo * (1 - fall), self.hi * (1 - fall))
+
+
+class EmpiricalUnsoldValue:
+    """Value of an unsold work drawn from observed values (shares of the low
+    estimate, before selling costs), each equally likely. Used for the
+    scenario built from unsold works that returned to auction (reoffer.py)."""
+
+    def __init__(self, values):
+        self.values = np.sort(np.asarray(values, dtype=float))
+
+    def _apply(self, a, f):
+        a = np.asarray(a, dtype=float)
+        u, inv = np.unique(a, return_inverse=True)       # policies use few distinct rates
+        return np.array([f(x) for x in u])[inv].reshape(a.shape)
+
+    def loss(self, a, selling_cost):
+        net = (1 - selling_cost) * self.values
+        return self._apply(a, lambda x: np.maximum(x - net, 0.0).mean())
+
+    def prob(self, a, selling_cost):
+        net = (1 - selling_cost) * self.values
+        return self._apply(a, lambda x: (net < x - 1e-12).mean())
+
+    def shocked(self, fall):
+        return EmpiricalUnsoldValue(self.values * (1 - fall))
 
 
 BASE = UnsoldValue()
@@ -57,13 +103,7 @@ def expected_loss(a, sold, ratio, selling_cost=0.10, unsold=BASE):
     if a.ndim == 1 and a.shape[0] != sold.shape[0]:      # a menu of rates
         a, sold, ratio = a[None, :], sold[:, None], ratio[:, None]
     loss_sold = np.maximum(a - (1 - selling_cost) * ratio, 0.0)
-    lo, hi = unsold.scaled(selling_cost)
-    if hi > lo:      # E[(a - u)+] for u ~ U[lo, hi]
-        x = np.clip(a, lo, hi)
-        loss_unsold = (x - lo) ** 2 / (2 * (hi - lo)) + np.maximum(a - hi, 0.0)
-    else:
-        loss_unsold = np.maximum(a - lo, 0.0)
-    return np.where(sold, loss_sold, loss_unsold)
+    return np.where(sold, loss_sold, unsold.loss(a, selling_cost))
 
 
 def shortfall_prob(a, sold, ratio, selling_cost=0.10, unsold=BASE):
@@ -72,9 +112,7 @@ def shortfall_prob(a, sold, ratio, selling_cost=0.10, unsold=BASE):
     sold = np.asarray(sold, dtype=bool)
     ratio = np.where(sold, np.asarray(ratio, dtype=float), 0.0)
     a = np.asarray(a, dtype=float)
-    lo, hi = unsold.scaled(selling_cost)
-    p_unsold = np.clip((a - lo) / (hi - lo), 0, 1) if hi > lo else (a > lo + 1e-12).astype(float)
-    return np.where(sold, (a > (1 - selling_cost) * ratio + 1e-12).astype(float), p_unsold)
+    return np.where(sold, (a > (1 - selling_cost) * ratio + 1e-12).astype(float), unsold.prob(a, selling_cost))
 
 
 def book_metrics(a, est, sold, ratio, selling_cost=0.10, unsold=BASE):
@@ -106,6 +144,23 @@ def flat_rate_for_budget(budget, est, sold, ratio, selling_cost=0.10, unsold=BAS
     lgd = loss.sum(0) / (grid * est.sum())
     ok = np.flatnonzero(lgd <= budget)
     return float(grid[ok[-1]]) if len(ok) else float(grid[0])
+
+
+def two_tier_rates_for_budget(budget, big, est, sold, ratio, selling_cost=0.10, unsold=BASE,
+                              grid=np.round(np.arange(0.20, 0.901, 0.01), 2)):
+    """A rule of thumb a credit officer could write down: one advance rate
+    for ordinary works and one for expensive works (`big`). Returns the pair
+    (rate for ordinary, rate for expensive) that extends the most credit
+    while the book LGD stays within `budget`."""
+    est, big = np.asarray(est, dtype=float), np.asarray(big, dtype=bool)
+    loss = expected_loss(grid, sold, ratio, selling_cost, unsold) * est[:, None]
+    loss_s, loss_b = loss[~big].sum(0), loss[big].sum(0)
+    loan = grid[:, None] * est[~big].sum() + grid[None, :] * est[big].sum()
+    ok = loss_s[:, None] + loss_b[None, :] <= budget * loan
+    if not ok.any():
+        return float(grid[0]), float(grid[0])
+    i, j = np.unravel_index(np.argmax(np.where(ok, loan, -np.inf)), loan.shape)
+    return float(grid[i]), float(grid[j] if big.any() else grid[i])
 
 
 def advance_from_curve(pred, grid, threshold):

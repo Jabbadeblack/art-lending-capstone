@@ -5,6 +5,7 @@ year, then set an advance rate for every lot in the test half-year.
 
 Policies (all calibrated to the same loss budget on the same held-out year):
     flat      one advance rate for every lot (the industry practice)
+    two_tier  one rate for works below $250,000 and one for works above (a rule of thumb, no model)
     est_only  gradient boosting that sees only the expert estimate
     linear    logistic regression (ridge penalty) on all lender features
     gbm       gradient boosting on all lender features
@@ -17,7 +18,7 @@ import scipy.sparse as sp
 
 from .features import ESTIMATE_ONLY, FEATURES
 from .lending import (BASE, advance_from_curve, calibrate_threshold, flat_rate_for_budget,
-                      shortfall_prob)
+                      shortfall_prob, two_tier_rates_for_budget)
 from .models import (as_strings, fit_gbm, fit_logit, make_linear, predict_gbm, predict_logit,
                      tune_gbm, tune_logit)
 from .splits import walk_forward
@@ -25,7 +26,8 @@ from .splits import walk_forward
 MENU = np.round(np.arange(0.30, 0.801, 0.05), 2)      # advance rates with a fitted model
 GRID = np.round(np.arange(0.30, 0.801, 0.01), 2)      # advance rates a policy may choose
 BUDGETS = (0.0025, 0.005, 0.01, 0.015, 0.02, 0.03, 0.04)
-POLICIES = ["flat", "est_only", "linear", "gbm"]
+POLICIES = ["flat", "two_tier", "est_only", "linear", "gbm"]
+SIZE_CUT = 250_000                                    # low estimate (January 2015 USD) that separates the two tiers
 TUNE_AT = 0.60                                        # advance rate used for tuning
 
 
@@ -110,6 +112,12 @@ def run_walk_forward(table, unsold=BASE, selling_cost=0.10, budgets=BUDGETS,
             flat = flat_rate_for_budget(b, est[ca], sold[ca], ratio[ca], grid=GRID, **args)
             out[f"flat_{tag}"] = flat
             settings.append({"period": half_year_label(t), "policy": "flat", "budget": b, "threshold": flat})
+            if "two_tier" in policies:
+                a_small, a_big = two_tier_rates_for_budget(b, est[ca] >= SIZE_CUT, est[ca], sold[ca], ratio[ca],
+                                                           grid=GRID, **args)
+                out[f"two_tier_{tag}"] = np.where(est[te] >= SIZE_CUT, a_big, a_small)
+                settings.append({"period": half_year_label(t), "policy": "two_tier", "budget": b,
+                                 "threshold": a_small, "rate_above_cut": a_big})
             for name, (c_cal, c_te) in curves.items():
                 lam = calibrate_threshold(b, c_cal, GRID, est[ca], sold[ca], ratio[ca], **args)
                 out[f"{name}_{tag}"] = advance_from_curve(c_te, GRID, lam)

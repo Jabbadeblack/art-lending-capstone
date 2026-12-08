@@ -37,7 +37,31 @@
    "inferred": 32375,
    "inferred_weak": 8963,
    "assumed": 22
+  },
+  "published_schedule_check": {
+   "period": "2012-07-01 to 2014-12-31",
+   "lots": 4491,
+   "share_with_published_schedule": 0.9975506568692941,
+   "by_house": {
+    "Christie": {
+     "lots": 2509,
+     "share": 0.9988043045037863
+    },
+    "Sotheby": {
+     "lots": 1982,
+     "share": 0.9959636730575177
+    }
+   }
   }
+ },
+ "filter_notes": {
+  "houses_before_filter": 296,
+  "houses_dropped_fewer_than_50_lots": 208,
+  "houses_dropped_no_unsold_lots_recorded": 1,
+  "outliers_below_0.2x_estimate": 159,
+  "outliers_above_30x_estimate": 4,
+  "value_share_of_low_outliers": 0.0006152101135714021,
+  "max_added_lgd_pp_at_50_if_low_outliers_were_real": 0.050322341491402425
  },
  "fixed_50": {
   "n_loans": 52819,
@@ -57,6 +81,16 @@
    "worst_5pct_loss": 0.09666483325839782,
    "extra_credit_pp": -0.037277831386828275,
    "lgd_vs_flat": 0.006827409302731846
+  },
+  "two_tier": {
+   "budget": 0.01,
+   "lgd": 0.009856577575455541,
+   "credit_share": 0.502469128942823,
+   "mean_advance": 0.4669454173687499,
+   "shortfall_rate": 0.10277430275915668,
+   "worst_5pct_loss": 0.07861967241764338,
+   "extra_credit_pp": 0.209418152691776,
+   "lgd_vs_flat": -0.03508659605813513
   },
   "est_only": {
    "budget": 0.01,
@@ -132,6 +166,20 @@
    "share_positive": 0.655,
    "auction_days": 1187
   },
+  "two_tier_0.0025": {
+   "extra_credit_pp": 0.05276614162402771,
+   "extra_credit_ci": [
+    -0.04280975361871331,
+    0.15051744558698552
+   ],
+   "lgd_vs_flat": -0.019730637730851486,
+   "lgd_vs_flat_ci": [
+    -0.05529368773891308,
+    0.016316682437987992
+   ],
+   "share_positive": 0.849,
+   "auction_days": 1187
+  },
   "gbm_0.005": {
    "extra_credit_pp": 0.44742961903163625,
    "extra_credit_ci": [
@@ -172,6 +220,20 @@
     0.06472270296017518
    ],
    "share_positive": 0.587,
+   "auction_days": 1187
+  },
+  "two_tier_0.005": {
+   "extra_credit_pp": 0.09587104954044134,
+   "extra_credit_ci": [
+    -0.09007638947500757,
+    0.28270028841421435
+   ],
+   "lgd_vs_flat": -0.023308111814905885,
+   "lgd_vs_flat_ci": [
+    -0.06763961597689815,
+    0.02239995893029779
+   ],
+   "share_positive": 0.85,
    "auction_days": 1187
   },
   "gbm_0.01": {
@@ -216,6 +278,20 @@
    "share_positive": 0.512,
    "auction_days": 1187
   },
+  "two_tier_0.01": {
+   "extra_credit_pp": 0.2094181526917649,
+   "extra_credit_ci": [
+    -0.04454641673061033,
+    0.4677922851923167
+   ],
+   "lgd_vs_flat": -0.03508659605813136,
+   "lgd_vs_flat_ci": [
+    -0.07599644709720754,
+    0.007330540231209617
+   ],
+   "share_positive": 0.94,
+   "auction_days": 1187
+  },
   "gbm_0.015": {
    "extra_credit_pp": 0.9432572470141065,
    "extra_credit_ci": [
@@ -256,6 +332,20 @@
     0.08049085915053499
    ],
    "share_positive": 0.477,
+   "auction_days": 1187
+  },
+  "two_tier_0.015": {
+   "extra_credit_pp": 0.27137891229668254,
+   "extra_credit_ci": [
+    -0.07073446629308949,
+    0.6287083420093883
+   ],
+   "lgd_vs_flat": -0.034226319989193454,
+   "lgd_vs_flat_ci": [
+    -0.0782209397166011,
+    0.009318577183082898
+   ],
+   "share_positive": 0.923,
    "auction_days": 1187
   },
   "gbm_0.02": {
@@ -300,6 +390,20 @@
    "share_positive": 0.461,
    "auction_days": 1187
   },
+  "two_tier_0.02": {
+   "extra_credit_pp": 0.40967932229560855,
+   "extra_credit_ci": [
+    0.07174378745906151,
+    0.741461610501489
+   ],
+   "lgd_vs_flat": -0.043992212120898544,
+   "lgd_vs_flat_ci": [
+    -0.078587166528926,
+    -0.007687762868770293
+   ],
+   "share_positive": 0.991,
+   "auction_days": 1187
+  },
   "gbm_0.03": {
    "extra_credit_pp": 1.8612839504854262,
    "extra_credit_ci": [
@@ -340,6 +444,20 @@
     0.019736888459890575
    ],
    "share_positive": 0.914,
+   "auction_days": 1187
+  },
+  "two_tier_0.03": {
+   "extra_credit_pp": 0.3007306761348638,
+   "extra_credit_ci": [
+    -0.24123404572596735,
+    0.8254151172117541
+   ],
+   "lgd_vs_flat": -0.02443002918645565,
+   "lgd_vs_flat_ci": [
+    -0.06700097657700048,
+    0.02016092757686409
+   ],
+   "share_positive": 0.855,
    "auction_days": 1187
   },
   "gbm_0.04": {
@@ -384,6 +502,20 @@
    "share_positive": 0.996,
    "auction_days": 1187
   },
+  "two_tier_0.04": {
+   "extra_credit_pp": 0.7207192238047,
+   "extra_credit_ci": [
+    0.1071180924900067,
+    1.2886287026963583
+   ],
+   "lgd_vs_flat": -0.04747753348438877,
+   "lgd_vs_flat_ci": [
+    -0.08525075869521448,
+    -0.007124120657377415
+   ],
+   "share_positive": 0.991,
+   "auction_days": 1187
+  },
   "gbm_0.01_equal_weight": {
    "extra_credit_pp": 0.4659062987023621,
    "extra_credit_ci": [
@@ -398,6 +530,211 @@
    "share_positive": 1.0,
    "auction_days": 1187
   }
+ },
+ "paired": {
+  "gbm_vs_est_only_0.0025": {
+   "difference_pp": 0.07806291574682933,
+   "ci": [
+    -0.15313925611878068,
+    0.297406903665223
+   ],
+   "share_positive": 0.768
+  },
+  "gbm_vs_linear_0.0025": {
+   "difference_pp": 0.24194470730878326,
+   "ci": [
+    0.018067397568585913,
+    0.4636637243593499
+   ],
+   "share_positive": 0.98
+  },
+  "gbm_vs_two_tier_0.0025": {
+   "difference_pp": 0.21765712424157146,
+   "ci": [
+    -0.042901788535913414,
+    0.4387434185454231
+   ],
+   "share_positive": 0.964
+  },
+  "gbm_vs_est_only_0.005": {
+   "difference_pp": 0.1935697117902202,
+   "ci": [
+    -0.13507895000236692,
+    0.5038745908209331
+   ],
+   "share_positive": 0.883
+  },
+  "gbm_vs_linear_0.005": {
+   "difference_pp": 0.4359759820719511,
+   "ci": [
+    0.08936005780845982,
+    0.7437392043146042
+   ],
+   "share_positive": 0.997
+  },
+  "gbm_vs_two_tier_0.005": {
+   "difference_pp": 0.3515585694911949,
+   "ci": [
+    0.03280513008293976,
+    0.6685878967288461
+   ],
+   "share_positive": 0.98
+  },
+  "gbm_vs_est_only_0.01": {
+   "difference_pp": 0.30702944571501245,
+   "ci": [
+    -0.12036947111964333,
+    0.7055123257024145
+   ],
+   "share_positive": 0.908
+  },
+  "gbm_vs_linear_0.01": {
+   "difference_pp": 0.6663899013141683,
+   "ci": [
+    0.14608654674734933,
+    1.1477899405705345
+   ],
+   "share_positive": 0.995
+  },
+  "gbm_vs_two_tier_0.01": {
+   "difference_pp": 0.4516113493760354,
+   "ci": [
+    0.005639897426823338,
+    0.8508653370094923
+   ],
+   "share_positive": 0.978
+  },
+  "gbm_vs_est_only_0.015": {
+   "difference_pp": 0.5377566371210674,
+   "ci": [
+    -0.05805077571556901,
+    1.1180087165273886
+   ],
+   "share_positive": 0.961
+  },
+  "gbm_vs_linear_0.015": {
+   "difference_pp": 0.9858124205112784,
+   "ci": [
+    0.43708912198260397,
+    1.5553265598147425
+   ],
+   "share_positive": 1.0
+  },
+  "gbm_vs_two_tier_0.015": {
+   "difference_pp": 0.671878334717424,
+   "ci": [
+    0.1264250795727559,
+    1.2123891813570684
+   ],
+   "share_positive": 0.992
+  },
+  "gbm_vs_est_only_0.02": {
+   "difference_pp": 0.6157575989549358,
+   "ci": [
+    -0.0980485891962085,
+    1.2826487910399733
+   ],
+   "share_positive": 0.958
+  },
+  "gbm_vs_linear_0.02": {
+   "difference_pp": 1.247030765413426,
+   "ci": [
+    0.5470240493353399,
+    1.9400312419983043
+   ],
+   "share_positive": 1.0
+  },
+  "gbm_vs_two_tier_0.02": {
+   "difference_pp": 0.7708449185218624,
+   "ci": [
+    0.13329189271385103,
+    1.4195564702394623
+   ],
+   "share_positive": 0.988
+  },
+  "gbm_vs_est_only_0.03": {
+   "difference_pp": 1.171269302330935,
+   "ci": [
+    0.2825178763558689,
+    2.0253456499965132
+   ],
+   "share_positive": 0.995
+  },
+  "gbm_vs_linear_0.03": {
+   "difference_pp": 1.347064259938513,
+   "ci": [
+    0.5353172206347484,
+    2.1583396471129737
+   ],
+   "share_positive": 1.0
+  },
+  "gbm_vs_two_tier_0.03": {
+   "difference_pp": 1.5605532743505623,
+   "ci": [
+    0.706292111941767,
+    2.3956769770153823
+   ],
+   "share_positive": 1.0
+  },
+  "gbm_vs_est_only_0.04": {
+   "difference_pp": 1.2051569001396367,
+   "ci": [
+    0.3897820797729168,
+    2.011642551532309
+   ],
+   "share_positive": 0.998
+  },
+  "gbm_vs_linear_0.04": {
+   "difference_pp": 1.2384828756327737,
+   "ci": [
+    0.5537309928461995,
+    1.9424767799905984
+   ],
+   "share_positive": 1.0
+  },
+  "gbm_vs_two_tier_0.04": {
+   "difference_pp": 1.6605503373490538,
+   "ci": [
+    0.8696215831964077,
+    2.4091139893945406
+   ],
+   "share_positive": 1.0
+  }
+ },
+ "loss_sources": {
+  "fixed_50": {
+   "lgd": 0.009792407125800252,
+   "lgd_from_sold_lots": 0.00046199528546864003,
+   "share_of_loss_from_unsold_lots": 0.9528210704953829
+  },
+  "gbm": {
+   "lgd": 0.010151527968933923,
+   "lgd_from_sold_lots": 0.00038336443708854187,
+   "share_of_loss_from_unsold_lots": 0.9622357896996663
+  },
+  "unsold_share_of_lots": 0.30176640981465,
+  "unsold_share_of_value": 0.2018598715456359
+ },
+ "concentration": {
+  "lots_above_1m": 588,
+  "value_share_above_1m": 0.42390215156560057,
+  "extra_credit_pp_without_lots_above_1m": 0.27180535226099534,
+  "share_of_model_loss_top_1pct_of_loans": 0.7196690808299091,
+  "share_of_model_loss_top_10_loans": 0.17377217785327684
+ },
+ "by_period": {
+  "half_years": 12,
+  "gbm_ahead_of_flat": 10,
+  "est_only_ahead_of_flat": 12,
+  "gbm_ahead_of_est_only": 6,
+  "gbm_lgd_range": [
+   0.005670843456849552,
+   0.017323500447435667
+  ],
+  "fixed_50_lgd_range": [
+   0.008041405569159091,
+   0.01237528070675227
+  ]
  },
  "deciles": {
   "unsold_safest": 0.16773949261643317,
@@ -429,6 +766,36 @@
    "min": 41.0,
    "50%": 148.0,
    "max": 371.0
+  }
+ },
+ "reoffer": {
+  "unsold_identifiable": 6217,
+  "returned": 771,
+  "share_returned": 0.1240147981341483,
+  "median_gap_years": 0.919917864476386,
+  "share_same_house": 0.7639429312581063,
+  "new_estimate_vs_old_median": 0.6890953396283886,
+  "share_sold_on_return": 0.5382619974059663,
+  "sold_on_return": 415,
+  "resale_vs_old_estimate": {
+   "p05": 0.29062403770548884,
+   "p25": 0.5048260424262672,
+   "median": 0.6742431213659288,
+   "p75": 0.9035329884609633,
+   "mean": 0.7879915982963542
+  },
+  "share_resold_below_44pct": 0.1710843373493976,
+  "share_resold_above_70pct": 0.45542168674698796,
+  "value_all_returned": {
+   "p05": 0.2566166903848308,
+   "p25": 0.39243858370480933,
+   "median": 0.522377210920691,
+   "p75": 0.7156604111243681,
+   "mean": 0.6355033168777822
+  },
+  "fixed_50_lgd": {
+   "resale, works that sold": 0.017795560772011287,
+   "resale, all returned works": 0.032365012947589776
   }
  },
  "diagnostics": {

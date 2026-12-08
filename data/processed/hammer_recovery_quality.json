@@ -8,5 +8,20 @@
   "inferred": 32375,
   "inferred_weak": 8963,
   "assumed": 22
+ },
+ "published_schedule_check": {
+  "period": "2012-07-01 to 2014-12-31",
+  "lots": 4491,
+  "share_with_published_schedule": 0.9975506568692941,
+  "by_house": {
+   "Christie": {
+    "lots": 2509,
+    "share": 0.9988043045037863
+   },
+   "Sotheby": {
+    "lots": 1982,
+    "share": 0.9959636730575177
+   }
+  }
  }
 }

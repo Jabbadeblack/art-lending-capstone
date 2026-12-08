@@ -1,13 +1,38 @@
 """Writes notebooks/art_lending_capstone.ipynb. The notebook is a thin,
-readable front end: all logic lives in src/artlend."""
+readable front end: all logic lives in src/artlend.
+
+The notebook also carries a compressed copy of the code (src, tests,
+requirements, the small macro file), so that it runs on its own when it is
+uploaded to Colab without the repository and GitHub cannot be reached."""
+import base64
+import io
+import zipfile
 from pathlib import Path
 
 import nbformat as nbf
 
+ROOT = Path(__file__).resolve().parents[1]
+BUNDLED = [*sorted((ROOT / "src" / "artlend").glob("*.py")), ROOT / "tests" / "test_core.py",
+           ROOT / "scripts" / "run_pipeline.py", ROOT / "requirements.txt", ROOT / "README.md",
+           ROOT / "data" / "external" / "shiller_sp500_cpi_monthly.csv"]
+
+
+def bundle():
+    """The project code as one base64 string (a zip with fixed timestamps, so
+    the notebook does not change when nothing in the code changed)."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for f in BUNDLED:
+            info = zipfile.ZipInfo(str(f.relative_to(ROOT)), date_time=(2026, 12, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, f.read_bytes())
+    return base64.b64encode(buf.getvalue()).decode()
+
+
 nb = nbf.v4.new_notebook()
 cells = []
 md = lambda s: cells.append(nbf.v4.new_markdown_cell(s.strip()))
-code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip()))
+code = lambda s, **meta: cells.append(nbf.v4.new_code_cell(s.strip(), metadata=meta))
 
 md("""
 # How much can you lend against a work of art?
@@ -25,42 +50,68 @@ The notebook runs from the raw public file to every table and figure in the manu
 | --- | --- | --- |
 | 1 | Download and clean 114,283 auction lots | 1 min |
 | 2 | Walk-forward experiment, base case | 3 min |
-| 3 | Robustness: other assumptions, the 2008 crash, ablations | 9 min |
+| 3 | Robustness: other assumptions, the 2008 crash, ablations | 12 min |
 | 4 | Diagnostics and feature attributions | 1 min |
 | 5 | Tables, figures, confidence intervals | 1 min |
+
+Times are for a four-core laptop; a free Colab runtime takes about twice as long. **Run all cells, top to
+bottom.** The notebook needs nothing but an internet connection: it finds the project code (next to the
+notebook, from GitHub, or from the copy embedded in the next cell) and downloads the public data file.
 
 All logic lives in the `artlend` package (`src/artlend`); the notebook only calls it and shows the results.
 Data: Lee et al. (2024), *Scientific Reports*, Figshare item 24746268, CC BY 4.0.
 """)
 
 md("## 0. Setup")
+code("#@title Embedded copy of the project code (used only if GitHub cannot be reached)\n"
+     "BUNDLE = \"" + bundle() + "\"",
+     cellView="form", jupyter={"source_hidden": True})
 code('''
-# Find the project folder. In Colab, clone the repository first (set REPO_URL), then install the pinned packages.
-import os, subprocess, sys
+# Find the project code: next to this notebook, else from GitHub, else from the copy embedded above.
+import base64, importlib.util, io, os, shutil, subprocess, sys, zipfile
 from pathlib import Path
 
 REPO_URL = "https://github.com/Jabbadeblack/art-lending-capstone.git"
-root = Path.cwd()
-if not (root / "src" / "artlend").exists():
-    root = root.parent if (root.parent / "src" / "artlend").exists() else root / "art-lending-capstone"
-if not (root / "src" / "artlend").exists():
-    assert REPO_URL, "Set REPO_URL above, or upload and unzip the project folder next to this notebook."
-    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, str(root)], check=True)
+
+def find_project():
+    here = Path.cwd()
+    for p in (here, here.parent, here / "art-lending-capstone"):
+        if (p / "src" / "artlend").exists():
+            return p, "found next to this notebook"
+    target = here / "art-lending-capstone"
+    try:
+        subprocess.run(["git", "clone", "--depth", "1", REPO_URL, str(target)], check=True, capture_output=True,
+                       timeout=300, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+        return target, "cloned from GitHub"
+    except Exception:
+        shutil.rmtree(target, ignore_errors=True)
+        zipfile.ZipFile(io.BytesIO(base64.b64decode(BUNDLE))).extractall(target)
+        return target, "unpacked from the copy embedded in this notebook"
+
+root, how = find_project()
 os.chdir(root)
 sys.path.insert(0, str(root / "src"))
-if "google.colab" in sys.modules:
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"], check=True)
-print("project folder:", root)
+
+# Colab already has these packages; install only what is missing. requirements.txt pins the versions the
+# shipped results were produced with (pip install -r requirements.txt reproduces them to the last decimal).
+need = {"numpy": "numpy", "pandas": "pandas", "scipy": "scipy", "scikit-learn": "sklearn", "lightgbm": "lightgbm",
+        "statsmodels": "statsmodels", "matplotlib": "matplotlib", "pyarrow": "pyarrow", "pytest": "pytest"}
+missing = [pkg for pkg, mod in need.items() if importlib.util.find_spec(mod) is None]
+if missing:
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", *missing], check=True)
+print("project code:", how)
 ''')
 code('''
 import json, warnings
+from importlib.metadata import version
 import numpy as np, pandas as pd
 from IPython.display import Image, display
 warnings.filterwarnings("ignore")
 pd.set_option("display.float_format", lambda x: f"{x:,.4f}")
 
-from artlend import pipeline as P, lending as L, demo
+from artlend import pipeline as P, lending as L, report as R, reoffer, demo
 from artlend.features import FEATURES, GROUPS
+print("Python", sys.version.split()[0], "|", ", ".join(f"{p} {version(p)}" for p in need if p != "pytest"))
 ''')
 
 md("""
@@ -85,7 +136,11 @@ RAW = P.find_raw()
 URL = "https://ndownloader.figshare.com/files/43477992"      # transactions.csv, Figshare item 24746268
 if not RAW.exists():
     RAW.parent.mkdir(parents=True, exist_ok=True)
-    urllib.request.urlretrieve(URL, RAW)
+    try:
+        urllib.request.urlretrieve(URL, RAW)
+    except Exception as e:
+        raise SystemExit(f"Could not download the data ({e}). Download transactions.csv from {URL} by hand "
+                         f"and put it in {RAW.parent}, then run this cell again.")
 print(f"{RAW.name}: {RAW.stat().st_size:,} bytes (expected 56,466,761)")
 ''')
 code('''
@@ -95,6 +150,21 @@ print(f"modelling sample: {len(table):,} lots, {table.artist.nunique()} artists,
       f"{table.sold.mean():.1%} sold")
 display(Image("reports/figures/fig1_what_the_file_records.png", width=760)) if Path("reports/figures/fig1_what_the_file_records.png").exists() else None
 print(json.dumps(json.load(open("data/processed/hammer_recovery_quality.json")), indent=1))
+''')
+md("""
+**Does the hammer-price repair find the right schedules?** Roundness is the rule that picks a schedule, so it
+cannot also be the proof. The proof is an outside check. Christie's raised its New York premium thresholds on
+11 March 2013 and again on 30 September 2013, and Sotheby's on 15 March 2013. The code is never told a date. The
+table shows the schedule it picked for each quarter, and `published_schedule_check` in the output above gives
+the share of lots for which the inferred schedule is the published one.
+""")
+code('''
+ny = table[table.house.str.contains("Christie|Sotheby") & table.ccy.eq("USD") & table.premium_schedule.notna()
+           & table.date.between("2012-07-01", "2014-12-31")]
+display(ny.groupby([ny.house.str.extract("(Christie|Sotheby)")[0].rename("house"),
+                    ny.date.dt.to_period("Q").astype(str).rename("quarter"), "premium_schedule"]).size().unstack(fill_value=0))
+print("What the two outcome-based filters remove:")
+display(pd.Series(json.load(open("data/processed/filter_notes.json")), name="value").to_frame())
 ''')
 
 md("""
@@ -107,16 +177,35 @@ the work goes to auction:
 * if it **fails to sell**, the lender holds a "burned" work whose value is not observed. The base case assumes
   it is worth between 44% and 70% of the low estimate, uniformly: 70% is the average reserve price
   (Ashenfelter and Graddy, 2011) and 44% applies the 37% discount that failed works suffer when they return
-  (Beggs and Graddy, 2008).
+  (Beggs and Graddy, 2008). The lender still has to sell the work, so the 10% selling cost comes off this
+  value too.
 
 The loss is the shortfall between the loan and what is recovered. **Loss given default (LGD)** of a loan book is
-dollars lost per dollar lent if every loan defaults.
+dollars lost per dollar lent if every loan defaults. For sold lots the loss is observed; for unsold lots it is
+the expected loss under the assumption above.
 """)
 code('''
 # One work, low estimate 100: a 50% loan against a work that sells at 60, and against one that fails to sell
 print("sold at 60:     recover 54, loss on a 50 loan =", 100 * L.expected_loss(0.50, [True], [0.60])[0])
 print("fails to sell:  expected loss on a 50 loan    =", round(100 * L.expected_loss(0.50, [False], [np.nan])[0], 2))
 print("fails to sell:  probability the 50 loan is not covered =", round(L.shortfall_prob(0.50, [False], [np.nan])[0], 3))
+''')
+md("""
+### What is an unsold work worth? Evidence from works that came back
+
+The assumption above drives the level of every loss in this project, so it is checked against the data. Some
+unsold works return to auction later. `reoffer.py` finds unsold paintings and works on paper (unique works with
+a specific title) that are offered again at least 30 days later, and records the new estimate and the outcome.
+Two more scenarios for the value of an unsold work are built from them and used in the robustness section:
+what the returned works fetched if they sold, and the same with works that failed twice valued by the base
+assumption applied to their new, lower estimate.
+""")
+code('''
+back, n_unsold = reoffer.reoffered_unsold(table)
+display(pd.json_normalize(reoffer.summary(table), sep=": ").T.rename(columns={0: "value"}))
+Path("reports/figures").mkdir(parents=True, exist_ok=True)
+R.fig_reoffer(back, "reports/figures/fig2_reoffered_unsold.png")
+display(Image("reports/figures/fig2_reoffered_unsold.png", width=720))
 ''')
 
 md("""
@@ -149,7 +238,8 @@ predicted probability reaches a common threshold. The threshold is set on the ca
 LGD equals the budget: the model only ranks works, realised outcomes set the level of risk.
 
 **Benchmarks**, all calibrated to the same budget on the same data: a flat rule (one rate for every work, the
-industry practice), gradient boosting on the estimate alone, and a logistic regression on all features.
+industry practice), a two-tier flat rule (one rate below and one above a $250,000 estimate, a rule of thumb with
+no model), gradient boosting on the estimate alone, and a logistic regression on all features.
 """)
 code('''
 advances, settings = P.stage_base()
@@ -171,27 +261,35 @@ code('''
 T = lambda name: pd.read_csv(f"reports/tables/{name}.csv")
 main = T("main_results")
 show = main.pivot(index="budget", columns="policy", values=["credit_share", "lgd"])[
-    [(m, p) for m in ("credit_share", "lgd") for p in ("flat", "est_only", "linear", "gbm")]]
+    [(m, p) for m in ("credit_share", "lgd") for p in ("flat", "two_tier", "est_only", "linear", "gbm")]]
 display(show.style.format("{:.2%}"))
-display(Image("reports/figures/fig2_lending_frontier.png", width=900))
-display(T("bootstrap_gain").query("case.str.startswith('gbm')").style.hide(axis="index").format(precision=3))
+display(Image("reports/figures/fig3_lending_frontier.png", width=900))
+display(T("bootstrap_gain").query("case.str.endswith('_0.01') or case.str.startswith('gbm')").style.hide(axis="index").format(precision=3))
 print("A fixed 50% advance on the same loans:", {k: round(v, 4) for k, v in res["fixed_50"].items()})
+print("Is the full model better than each simpler benchmark? Paired intervals, same resampled auction days:")
+display(T("paired_comparison").style.hide(axis="index").format(precision=3))
+print("Where the loss comes from:", json.dumps(res["loss_sources"], indent=1))
+print("How much rests on the largest works:", json.dumps(res["concentration"], indent=1))
 ''')
 md("""
 `extra_credit_pp` is the credit the policy extends beyond the flat rule that has the same realised LGD, in
 percentage points of low-estimate value. `lgd_vs_flat` is its LGD relative to the flat rule that lends the same
-amount. Intervals resample whole auction days.
+amount. Intervals resample whole auction days. `worst_5pct_loss` is the average loss on the worst twentieth of
+loans. The paired table answers a different question from the intervals above: not "is the model better than
+the flat rule" but "is it better than the simpler benchmark", which is the test of whether the extra features
+earn their place.
 
 ### 6.2 The model ranks risk well
 """)
 code('''
 display(T("risk_deciles").style.hide(axis="index").format(precision=3))
-display(Image("reports/figures/fig3_risk_deciles.png", width=820))
+display(Image("reports/figures/fig4_risk_deciles.png", width=820))
 ''')
 md("### 6.3 Stability over time")
 code('''
 display(T("by_period").style.hide(axis="index").format(precision=4))
-display(Image("reports/figures/fig5_lgd_by_half_year.png", width=700))
+print(json.dumps(res["by_period"], indent=1))
+display(Image("reports/figures/fig6_lgd_by_half_year.png", width=700))
 ''')
 md("### 6.4 Robustness: other assumptions, the 2008 crash, feature ablations, stale appraisals")
 code('''
@@ -205,7 +303,7 @@ display(T("by_group").style.hide(axis="index").format(precision=4))
 ''')
 md("### 6.5 What the model learned, and how it compares with Aubry et al. (2023)")
 code('''
-display(Image("reports/figures/fig4_risk_drivers.png", width=760))
+display(Image("reports/figures/fig5_risk_drivers.png", width=760))
 display(pd.Series(res["diagnostics"], name="value").to_frame())
 ''')
 
@@ -220,7 +318,7 @@ d = demo.lots(advances, table)
 period = "2014H2"
 thr = settings[(settings.policy == "gbm") & (settings.period == period) & np.isclose(settings.budget, 0.01)].threshold.iloc[0]
 picks = demo.examples(d, period)
-fig = demo.fig_curves(d, picks, threshold=thr, path="reports/figures/fig6_demo_curves.png")
+fig = demo.fig_curves(d, picks, threshold=thr, path="reports/figures/demo_curves.png")
 display(pd.concat([demo.quote(d, i) for i in picks], axis=1).T.reset_index(drop=True).T)
 ''')
 code('''
@@ -236,10 +334,14 @@ md("""
   machines and package versions.
 * `python scripts/run_pipeline.py` runs the same five stages from the command line; `--from-stage 2` starts
   from the shipped modelling table without the raw file.
-* `python -m pytest tests` checks the lending arithmetic, the calibration, the walk-forward splits and that
-  history features cannot see the future.
-* Generative AI (Claude, Anthropic) was used to help write and review code and text; see the manuscript's
-  acknowledgement.
+* `python -m pytest tests` checks the lending arithmetic, the calibration, the walk-forward splits, that
+  history features cannot see the future, and the matching of unsold works to their return.
+* The notebook can be uploaded to Colab on its own. It takes the project code from GitHub, or from the copy
+  embedded in the setup section if GitHub cannot be reached, and downloads the data from Figshare.
+* Colab's own package versions are used as they are. The shipped results were produced with the versions in
+  `requirements.txt`; other versions can move the last decimals.
+* Generative AI (Claude, Anthropic) was used throughout this project, including to design and write this code
+  and notebook; see the acknowledgement in the manuscript.
 """)
 
 nb["cells"] = cells
