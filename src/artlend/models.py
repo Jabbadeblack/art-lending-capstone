@@ -66,7 +66,7 @@ def predict_gbm(model, X):
 
 
 def make_linear(features):
-    """Pre-processing for the classical benchmark: standardised numeric
+    """Pre-processing for the classical benchmark: standardized numeric
     features with median imputation and missing-value indicators, one-hot
     categories (rare levels pooled)."""
     num = [c for c in features if c in NUMERIC + BINARY]

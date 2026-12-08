@@ -15,7 +15,7 @@ auction, out of sample, against the flat rule.
 
 Test set: 52,819 auction lots, 2009H2 to 2015H1, $4.4bn of low-estimate value, never used for training or calibration.
 
-| Policy, calibrated to a 1% LGD budget | Credit extended (% of low estimate) | Realised LGD | Extra credit vs flat rule at equal LGD (95% interval) |
+| Policy, calibrated to a 1% LGD budget | Credit extended (% of low estimate) | Realized LGD | Extra credit vs flat rule at equal LGD (95% interval) |
 | --- | --- | --- | --- |
 | Flat rule (one rate for every work) | 49.3% | 0.88% | 0 |
 | Two-tier rule (one rate below $250,000, one above) | 50.2% | 0.99% | +0.21 pp (-0.04 to +0.47) |
@@ -55,7 +55,7 @@ download is blocked, the cell says where to put `transactions.csv` by hand.
 ```
 pip install -r requirements.txt
 python scripts/run_pipeline.py                                   # everything; finds transactions.csv under data/raw
-python scripts/run_pipeline.py --from-stage 2                    # from the shipped modelling table, no raw file needed
+python scripts/run_pipeline.py --from-stage 2                    # from the shipped modeling table, no raw file needed
 python -m pytest tests                                           # 14 tests (set PYTHONPATH=src)
 ```
 
@@ -67,10 +67,10 @@ decimals can differ; the notebook prints the versions it ran with.
 
 * **Auction lots:** Lee, K. et al. (2024), "Social signals predict
   contemporary art prices better than visual features, particularly in emerging markets", *Scientific Reports*.
-  Data on Figshare, item 24746268, `transactions.csv`, licence CC BY 4.0:
+  Data on Figshare, item 24746268, `transactions.csv`, license CC BY 4.0:
   https://springernature.figshare.com/articles/dataset/Buying_a_Work_of_Art_or_an_Artist_Exploring_the_Impact_of_Visual_and_Social_Features_on_Art_Prices/24746268
   114,283 lots, 842 artists, 1960 to 2015. `data/processed/model_table.parquet` is derived from it (cleaned,
-  with features) and is shared under the same licence.
+  with features) and is shared under the same license.
 * **US CPI, S&P 500, long interest rate:** Robert Shiller's monthly dataset, via
   https://github.com/datasets/s-and-p-500 (`data/external/shiller_sp500_cpi_monthly.csv`).
 
@@ -87,8 +87,8 @@ decimals can differ; the notebook prints the versions it ran with.
    appearances of the same work (artist, title, year, size, medium) to see what they fetched.
 5. **Policy** (`models.py`, `experiment.py`). One gradient-boosting model per advance rate predicts the
    probability that proceeds fall short of the loan. Each work gets the highest advance rate whose predicted
-   shortfall probability is below a common threshold, the first-order condition for maximising credit under a
-   loss budget. The threshold is calibrated on the most recent year so that realised LGD equals the budget.
+   shortfall probability is below a common threshold, the first-order condition for maximizing credit under a
+   loss budget. The threshold is calibrated on the most recent year so that realized LGD equals the budget.
 6. **Benchmarks.** A flat rule, a two-tier rule by size of the work, gradient boosting on the estimate alone and
    a logistic regression on all features, all calibrated to the same budget on the same data.
 7. **Evaluation** (`splits.py`, `report.py`). Walk-forward by half-year with an expanding training window, 12
@@ -110,9 +110,10 @@ scripts/run_pipeline.py                command-line entry point
 scripts/make_notebook.py               regenerates the notebook (and the copy of the code stored inside it)
 tests/test_core.py                     unit tests
 data/external/                         macro series
-data/processed/                        cleaned modelling table and data-quality summaries
+data/processed/                        cleaned modeling table and data-quality summaries
 results/                               advance rates for every test lot under every run
 reports/tables, reports/figures        every table and figure in the manuscript; reports/results.json has the headline numbers
+manuscript/Lin_Oscar_Capstone_Manuscript.pdf   the manuscript
 ```
 
 ## Limits
@@ -125,7 +126,7 @@ results; the manuscript says how.
 
 ## Use of generative AI
 
-Generative AI (Claude, Anthropic) was used throughout this project: for the literature search, the design and
-implementation of the data pipeline and models, the robustness analysis and the drafting of the manuscript. The
-author chose the topic and the research question, directed and reviewed the work, and ran the code to verify the
-results.
+Generative AI was used throughout this project. The tool was Claude (Anthropic), in its chat and coding
+assistants. It was used for the literature search, the design and implementation of the data pipeline and the
+models, the robustness analysis, and the drafting and editing of the manuscript. The author chose the topic and
+the research question, directed and reviewed the work, and ran the code to verify the results.

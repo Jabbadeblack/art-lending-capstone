@@ -287,8 +287,8 @@ def fig_periods(per, budget, path):
     ax.plot(x, 100 * per.flat_lgd, color=COLORS["flat"], lw=2, marker="o", ms=5, markeredgecolor="white", label="Flat rule, recalibrated each half-year")
     ax.plot(x, 100 * per.gbm_lgd, color=COLORS["gbm"], lw=2, marker="o", ms=5, markeredgecolor="white", label="Model, recalibrated each half-year")
     ax.set_xticks(x); ax.set_xticklabels(per.period, rotation=45, ha="right")
-    ax.set_ylabel("Realised loss given default (% of amount lent)")
-    ax.set_title("Realised loss in each test half-year")
+    ax.set_ylabel("Realized loss given default (% of amount lent)")
+    ax.set_title("Realized loss in each test half-year")
     ax.set_ylim(0, None); ax.legend(fontsize=8.5, loc="lower left", ncol=2)
     fig.savefig(path); plt.close(fig)
 
@@ -299,7 +299,7 @@ def fig_recording(rec, path):
     fig, axes = plt.subplots(1, 2, figsize=(8.2, 3.2), sharex=True)
     axes[0].plot(rec.year, 100 * rec.share_sold, color=COLORS["gbm"], lw=2, marker="o", ms=5, markeredgecolor="white")
     axes[0].set_title("Lots recorded as sold"); axes[0].set_ylabel("% of lots in the file"); axes[0].set_ylim(0, 105)
-    axes[0].annotate("Unsold lots are recorded\nonly from autumn 2007", (2008, 100 * rec.share_sold[rec.year == 2008].iloc[0]),
+    axes[0].annotate("Unsold lots are recorded\nonly from fall 2007", (2008, 100 * rec.share_sold[rec.year == 2008].iloc[0]),
                      xytext=(2000.3, 38), color=MUTED, fontsize=8.5, arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6))
     axes[1].plot(rec.year, 100 * rec.share_premium_incl, color=COLORS["est_only"], lw=2, marker="o", ms=5, markeredgecolor="white")
     axes[1].set_title("Prices that include the buyer's premium"); axes[1].set_ylabel("% of sold lots"); axes[1].set_ylim(0, 105)

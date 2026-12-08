@@ -169,7 +169,7 @@ def advance_from_curve(pred, grid, threshold):
 
     Why a common shortfall probability: lending one more dollar against a
     work loses that dollar exactly when proceeds fall short, so the marginal
-    expected loss equals the shortfall probability. Credit is maximised for a
+    expected loss equals the shortfall probability. Credit is maximized for a
     given loss budget when that marginal loss is equal across loans.
 
     pred : (n, k) predicted shortfall probability at each grid rate,
@@ -181,9 +181,9 @@ def advance_from_curve(pred, grid, threshold):
 
 def calibrate_threshold(budget, pred, grid, est, sold, ratio, selling_cost=0.10,
                         unsold=BASE, n_steps=400):
-    """Largest threshold for which the policy's realised LGD on held-out
+    """Largest threshold for which the policy's realized LGD on held-out
     calibration loans stays within `budget`. The model is used only to rank
-    lots; the level of risk taken is set by realised outcomes."""
+    lots; the level of risk taken is set by realized outcomes."""
     cand = np.unique(np.quantile(pred, np.linspace(0, 1, n_steps)))
     best = cand[0]
     for lam in cand:

@@ -7,7 +7,7 @@ and at what price. This module finds those works and turns their outcomes
 into an observed distribution of value, as a share of the low estimate at
 the failed sale.
 
-A work is recognised by artist, title, year, height, width, medium and
+A work is recognized by artist, title, year, height, width, medium and
 material. Only paintings and works on paper with a specific title are used:
 prints, photographs and sculpture exist in editions, so an identical
 description can be a different object, and "Untitled" identifies nothing.

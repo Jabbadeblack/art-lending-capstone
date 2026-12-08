@@ -33,7 +33,7 @@ def find_raw():
     return hits[0] if hits else RAW_DEFAULT
 
 PROCESSED, RESULTS, REPORTS = ROOT / "data" / "processed", ROOT / "results", ROOT / "reports"
-HEADLINE_BUDGET = 0.01          # the flat 50% rule realises an LGD of about 1% in the base case
+HEADLINE_BUDGET = 0.01          # the flat 50% rule realizes an LGD of about 1% in the base case
 ROBUST_BUDGETS = (0.005, 0.01, 0.02)
 
 # robustness runs: name -> arguments that differ from the base case

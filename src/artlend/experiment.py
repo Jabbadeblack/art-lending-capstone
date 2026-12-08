@@ -79,7 +79,7 @@ def loss_curves(kind, features, Xtr, Ytr, dates_tr, others):
 def run_walk_forward(table, unsold=BASE, selling_cost=0.10, budgets=BUDGETS,
                      first_test="2009H2", last_test=None, n_cal=2, features=FEATURES,
                      policies=POLICIES, verbose=True):
-    """table: modelling sample (see features.model_table). Returns
+    """table: modeling sample (see features.model_table). Returns
     (advances, settings): one row per test lot with the advance rate each
     policy sets at each budget, and per fold, policy and budget the calibrated
     threshold (for the flat rule: the rate itself) and the tuned model settings."""
@@ -135,7 +135,7 @@ def run_walk_forward(table, unsold=BASE, selling_cost=0.10, budgets=BUDGETS,
 
 def evaluate(advances, table, unsold=BASE, selling_cost=0.10, budgets=BUDGETS,
              policies=POLICIES, by=None):
-    """Realised book metrics of each policy at each budget on the test lots."""
+    """Realized book metrics of each policy at each budget on the test lots."""
     from .lending import book_metrics
     d = advances.merge(table[["lot_id", "est_low_usd_real", "o_sold", "o_log_ratio_sold"]], on="lot_id")
     groups = [("all", d)] if by is None else list(d.groupby(by, observed=True))

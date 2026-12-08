@@ -125,8 +125,8 @@ lending question, and each one would bias the answer if ignored:
    schedules are not in the file. For each house, currency and quarter the code picks, from a library of
    schedules, the one under which the recovered hammer prices are round numbers, because bids move in round
    increments.
-2. **Unsold works are recorded only from autumn 2007.** A lender's main risk is that the work does not sell, so
-   the modelling sample starts in October 2007. Earlier sales are used only as price history.
+2. **Unsold works are recorded only from fall 2007.** A lender's main risk is that the work does not sell, so
+   the modeling sample starts in October 2007. Earlier sales are used only as price history.
 3. **Currencies and inflation.** Estimates are in the sale currency. They are converted with the exchange rate
    implied by the file's own sold lots and deflated to January 2015 dollars with the US CPI.
 """)
@@ -146,7 +146,7 @@ print(f"{RAW.name}: {RAW.stat().st_size:,} bytes (expected 56,466,761)")
 code('''
 table, filters = P.stage_clean(RAW)
 display(pd.Series(filters, name="lots").to_frame())
-print(f"modelling sample: {len(table):,} lots, {table.artist.nunique()} artists, {table.house.nunique()} auction houses, "
+print(f"modeling sample: {len(table):,} lots, {table.artist.nunique()} artists, {table.house.nunique()} auction houses, "
       f"{table.sold.mean():.1%} sold")
 display(Image("reports/figures/fig1_what_the_file_records.png", width=760)) if Path("reports/figures/fig1_what_the_file_records.png").exists() else None
 print(json.dumps(json.load(open("data/processed/hammer_recovery_quality.json")), indent=1))
@@ -231,11 +231,11 @@ recent year, then set an advance rate for every lot in the test half-year. Nothi
 later is ever used.
 
 **The policy.** Lending one more dollar against a work loses that dollar exactly when the proceeds fall short,
-so the marginal expected loss equals the shortfall probability. Credit is maximised for a given loss budget when
+so the marginal expected loss equals the shortfall probability. Credit is maximized for a given loss budget when
 that probability is equal across loans. The model therefore predicts, for each work, the shortfall probability
 at advance rates from 30% to 80% (one gradient-boosting model per rate), and lends up to the point where the
-predicted probability reaches a common threshold. The threshold is set on the calibration year so that realised
-LGD equals the budget: the model only ranks works, realised outcomes set the level of risk.
+predicted probability reaches a common threshold. The threshold is set on the calibration year so that realized
+LGD equals the budget: the model only ranks works, realized outcomes set the level of risk.
 
 **Benchmarks**, all calibrated to the same budget on the same data: a flat rule (one rate for every work, the
 industry practice), a two-tier flat rule (one rate below and one above a $250,000 estimate, a rule of thumb with
@@ -272,7 +272,7 @@ print("Where the loss comes from:", json.dumps(res["loss_sources"], indent=1))
 print("How much rests on the largest works:", json.dumps(res["concentration"], indent=1))
 ''')
 md("""
-`extra_credit_pp` is the credit the policy extends beyond the flat rule that has the same realised LGD, in
+`extra_credit_pp` is the credit the policy extends beyond the flat rule that has the same realized LGD, in
 percentage points of low-estimate value. `lgd_vs_flat` is its LGD relative to the flat rule that lends the same
 amount. Intervals resample whole auction days. `worst_5pct_loss` is the average loss on the worst twentieth of
 loans. The paired table answers a different question from the intervals above: not "is the model better than
@@ -333,7 +333,7 @@ md("""
 * Random seeds are fixed and LightGBM runs in deterministic mode. Results may differ in the last decimals across
   machines and package versions.
 * `python scripts/run_pipeline.py` runs the same five stages from the command line; `--from-stage 2` starts
-  from the shipped modelling table without the raw file.
+  from the shipped modeling table without the raw file.
 * `python -m pytest tests` checks the lending arithmetic, the calibration, the walk-forward splits, that
   history features cannot see the future, and the matching of unsold works to their return.
 * The notebook can be uploaded to Colab on its own. It takes the project code from GitHub, or from the copy

@@ -137,7 +137,7 @@ def build_features(d, macro):
 
 
 def build_model_table(d, macro):
-    """Modelling sample with features (prefix f_) and outcomes (prefix o_)."""
+    """Modeling sample with features (prefix f_) and outcomes (prefix o_)."""
     from .data import modelling_sample
     f, out = build_features(d, macro)
     sample, log = modelling_sample(d)

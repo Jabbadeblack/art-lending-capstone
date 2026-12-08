@@ -17,9 +17,9 @@ lender's risk estimate if ignored:
    premium schedule. Schedules are not in the file, so for each house,
    currency and year we pick, from a library of candidate schedules, the one
    under which the recovered hammer prices are round numbers (auction bids
-   move in round increments, so the right schedule is recognisable).
-2. Survivorship. Before autumn 2007 only sold lots are recorded. The
-   modelling sample therefore starts in October 2007; earlier sales are
+   move in round increments, so the right schedule is recognizable).
+2. Survivorship. Before fall 2007 only sold lots are recorded. The
+   modeling sample therefore starts in October 2007; earlier sales are
    used only as price history.
 3. Currencies and inflation. Estimates are quoted in the sale currency.
    We convert with the exchange rate implied by the file's own sold lots
